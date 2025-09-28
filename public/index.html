@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Leak Checker - Secure Your Digital Identity</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" class="logo-icon">
+                    <path d="M12 2L2 7v10c0 5.55 3.84 9.74 9 11 5.16-1.26 9-5.45 9-11V7l-10-5z"/>
+                </svg>
+                <h1>Email Leak Checker</h1>
+            </div>
+            <nav class="nav">
+                <a href="#home">Home</a>
+                <a href="#about">About</a>
+                <a href="#privacy">Privacy</a>
+            </nav>
+        </header>
+
+        <main class="main">
+            <section class="hero">
+                <h2>Protect Your Digital Identity</h2>
+                <p>Check if your email has been compromised in data breaches and get detailed information about where your data might be exposed.</p>
+                
+                <div class="search-container">
+                    <form id="email-form" class="email-form">
+                        <div class="input-group">
+                            <input 
+                                type="email" 
+                                id="email-input" 
+                                placeholder="Enter your email address" 
+                                required
+                                class="email-input"
+                            >
+                            <button type="submit" class="search-btn" id="search-btn">
+                                <span class="btn-text">Check Email</span>
+                                <div class="loader hidden" id="loader"></div>
+                            </button>
+                        </div>
+                        <p class="disclaimer">We don't store your email. All checks are performed securely and privately.</p>
+                    </form>
+                </div>
+            </section>
+
+            <section class="results" id="results" style="display: none;">
+                <div class="results-header">
+                    <h3>Scan Results for <span id="scanned-email"></span></h3>
+                    <div class="scan-summary" id="scan-summary"></div>
+                </div>
+
+                <div class="risk-categories">
+                    <div class="risk-category critical" id="critical-section" style="display: none;">
+                        <div class="category-header">
+                            <div class="risk-icon critical-icon">⚠️</div>
+                            <h4>Critical Risk Data Leaks</h4>
+                            <span class="count" id="critical-count">0</span>
+                        </div>
+                        <div class="breaches-list" id="critical-breaches"></div>
+                    </div>
+
+                    <div class="risk-category high" id="high-section" style="display: none;">
+                        <div class="category-header">
+                            <div class="risk-icon high-icon">🔶</div>
+                            <h4>High Risk Data Leaks</h4>
+                            <span class="count" id="high-count">0</span>
+                        </div>
+                        <div class="breaches-list" id="high-breaches"></div>
+                    </div>
+
+                    <div class="risk-category info" id="info-section" style="display: none;">
+                        <div class="category-header">
+                            <div class="risk-icon info-icon">ℹ️</div>
+                            <h4>Information Only Leaks</h4>
+                            <span class="count" id="info-count">0</span>
+                        </div>
+                        <div class="breaches-list" id="info-breaches"></div>
+                    </div>
+                </div>
+
+                <div class="no-breaches" id="no-breaches" style="display: none;">
+                    <div class="success-icon">✅</div>
+                    <h3>Good News!</h3>
+                    <p>No data breaches found for this email address in our database.</p>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2025 Email Leak Checker. Your privacy is our priority.</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
