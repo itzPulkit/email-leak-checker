@@ -31,21 +31,51 @@
                 <p>Check if your email has been compromised in data breaches and get detailed information about where your data might be exposed.</p>
                 
                 <div class="search-container">
-                    <form id="email-form" class="email-form">
+                    <!-- Input type selector -->
+                    <div class="input-type-selector">
+                        <button type="button" class="type-btn active" data-type="email" id="email-type-btn">
+                            📧 Email
+                        </button>
+                        <button type="button" class="type-btn" data-type="phone" id="phone-type-btn">
+                            📱 Phone
+                        </button>
+                    </div>
+
+                    <form id="main-form" class="main-form">
                         <div class="input-group">
+                            <!-- Email input -->
                             <input 
                                 type="email" 
                                 id="email-input" 
                                 placeholder="Enter your email address" 
                                 required
-                                class="email-input"
+                                class="input-field"
+                                style="display: block;"
                             >
+                            <!-- Phone input -->
+                            <input 
+                                type="tel" 
+                                id="phone-input" 
+                                placeholder="Enter your phone number (+1234567890)" 
+                                class="input-field"
+                                style="display: none;"
+                            >
+                            <!-- Country selector for phone -->
+                            <select id="country-select" class="country-select" style="display: none;">
+                                <option value="US">🇺🇸 United States</option>
+                                <option value="GB">🇬🇧 United Kingdom</option>
+                                <option value="IN">🇮🇳 India</option>
+                                <option value="DE">🇩🇪 Germany</option>
+                                <option value="FR">🇫🇷 France</option>
+                                <option value="CA">🇨🇦 Canada</option>
+                                <option value="AU">🇦🇺 Australia</option>
+                            </select>
                             <button type="submit" class="search-btn" id="search-btn">
                                 <span class="btn-text">Check Email</span>
                                 <div class="loader hidden" id="loader"></div>
                             </button>
                         </div>
-                        <p class="disclaimer">We don't store your email. All checks are performed securely and privately.</p>
+                        <p class="disclaimer">We don't store your personal information. All checks are performed securely and privately.</p>
                     </form>
                 </div>
             </section>
@@ -88,7 +118,35 @@
                 <div class="no-breaches" id="no-breaches" style="display: none;">
                     <div class="success-icon">✅</div>
                     <h3>Good News!</h3>
-                    <p>No data breaches found for this email address in our database.</p>
+                    <p>No data breaches found for this identifier in our database.</p>
+                </div>
+
+
+                <!-- Visualization section -->
+                <div class="visualization-section" id="visualization-section" style="display: none;">
+                    <div class="viz-header">
+                        <h4>📊 Breach Visualization</h4>
+                        <button class="toggle-viz-btn" id="toggle-viz-btn">Show Visualization</button>
+                    </div>
+                    
+                    <div class="viz-content" id="viz-content" style="display: none;">
+                        <!-- Mermaid Flowchart -->
+                        <div class="viz-item">
+                            <h5>🔗 Breach Flow Diagram</h5>
+                            <div class="mermaid-container" id="mermaid-container">
+                                <div class="mermaid" id="mermaid-diagram"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Risk Distribution Chart -->
+                        <div class="viz-item">
+                            <h5>📈 Risk Distribution</h5>
+                            <div class="chart-container" id="risk-chart-container">
+                                <canvas id="risk-chart"></canvas>
+                            </div>
+                        </div>
+                        
+                    </div>
                 </div>
             </section>
         </main>
@@ -98,6 +156,8 @@
         </footer>
     </div>
 
+    <script src="https://unpkg.com/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

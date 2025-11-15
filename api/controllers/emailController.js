@@ -1,5 +1,6 @@
 const breachService = require('../services/breachService');
 const riskCategorizationService = require('../services/riskCategorizationService');
+const piiDetectionService = require('../services/piiDetectionService');
 
 class EmailController {
     /**
@@ -18,9 +19,11 @@ class EmailController {
                 });
             }
 
-            if (!isValidEmail(email)) {
+            // Use PII detection service for email validation
+            const emailValidation = piiDetectionService.validateEmail(email);
+            if (!emailValidation.isValid) {
                 return res.status(400).json({
-                    error: 'Please provide a valid email address'
+                    error: emailValidation.error || 'Please provide a valid email address'
                 });
             }
 
@@ -32,12 +35,21 @@ class EmailController {
             // Categorize the risk level of each breach
             const categorizedBreaches = await riskCategorizationService.categorizeBreaches(breaches);
 
+            // Generate PII analysis report
+            const piiReport = await piiDetectionService.generatePIIReport(email, 'email');
+
             // Prepare response
             const response = {
-                email: email.substring(0, 3) + '***@' + email.split('@')[1], // Partially mask email in response
+                email: emailValidation.normalized.substring(0, 3) + '***@' + emailValidation.domain,
+                emailValidation: {
+                    domain: emailValidation.domain,
+                    isDisposable: emailValidation.isDisposable,
+                    riskLevel: emailValidation.riskLevel
+                },
                 totalBreaches: breaches.length,
                 breaches: breaches,
                 categorized: categorizedBreaches,
+                piiAnalysis: piiReport,
                 timestamp: new Date().toISOString(),
                 sources: breachService.getActiveSources()
             };

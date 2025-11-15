@@ -1,5 +1,7 @@
 const axios = require('axios');
 const crypto = require('crypto');
+const googleSearchService = require('./googleSearchService');
+const simpleSearchService = require('./simpleSearchService');
 
 class BreachService {
     constructor() {
@@ -26,6 +28,7 @@ class BreachService {
         const results = await Promise.allSettled([
             this.checkHaveIBeenPwned(email),
             this.checkLocalDatabase(email), // For future local breach database
+            this.searchWebForBreaches(email), // Intelligent web search with fallback
             // Add more sources here in the future
         ]);
 
@@ -121,6 +124,28 @@ class BreachService {
         // This is a placeholder for a future local breach database
         // You could implement this to store and query breach data locally
         return [];
+    }
+
+    /**
+     * Intelligent web search with fallback
+     * @param {string} email - Email to check
+     * @returns {Array} - Array of breach objects
+     */
+    async searchWebForBreaches(email) {
+        try {
+            // First try Google Custom Search API
+            const googleResults = await googleSearchService.searchEmailBreaches(email, 10);
+            if (googleResults.length > 0) {
+                console.log(`✅ Google Search found ${googleResults.length} results`);
+                return googleResults;
+            }
+        } catch (error) {
+            console.log('🔶 Google Search failed, using simple search fallback');
+        }
+        
+        // Fallback to simple domain-based search
+        const simpleResults = await simpleSearchService.searchEmailBreaches(email);
+        return simpleResults;
     }
 
     /**
@@ -232,6 +257,33 @@ class BreachService {
                 key: key,
                 requiresApiKey: config.requiresApiKey
             }));
+    }
+
+    /**
+     * Test and initialize services
+     */
+    async initializeServices() {
+        console.log('📜 Initializing breach detection services...');
+        
+        // Test Google API
+        const googleWorking = await googleSearchService.testApiConnection();
+        if (googleWorking) {
+            console.log('✅ Google Search: Ready (100 free searches/day)');
+        } else {
+            console.log('🔶 Google Search: Using smart fallback (domain-based breach detection)');
+        }
+        
+        // Test HIBP API
+        const hibpConfigured = !!process.env.HIBP_API_KEY && !process.env.HIBP_API_KEY.includes('your_');
+        if (hibpConfigured) {
+            console.log('✅ HIBP API: Configured');
+        } else {
+            console.log('🔶 HIBP API: Using demo/fallback data');
+        }
+        
+        console.log('🚀 Breach detection services initialized\n');
+        
+        // Do not run any test calls during initialization
     }
 
     /**

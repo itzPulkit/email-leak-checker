@@ -6,6 +6,9 @@ const helmet = require('helmet');
 require('dotenv').config();
 
 const emailController = require('./api/controllers/emailController');
+const phoneController = require('./api/controllers/phoneController');
+const breachService = require('./api/services/breachService');
+const visualizationService = require('./api/services/visualizationService');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -53,6 +56,31 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // API Routes
 app.post('/api/check-email', emailCheckLimiter, emailController.checkEmail);
+app.post('/api/check-phone', emailCheckLimiter, phoneController.checkPhone);
+app.post('/api/analyze-phone', emailCheckLimiter, phoneController.analyzePhone);
+
+// Visualization endpoints
+app.post('/api/visualize', emailCheckLimiter, async (req, res) => {
+    try {
+        const { breachData, identifier, type = 'email' } = req.body;
+        
+        if (!breachData || !identifier) {
+            return res.status(400).json({
+                error: 'Breach data and identifier are required'
+            });
+        }
+        
+        const visualizationReport = visualizationService.generateVisualizationReport(breachData, identifier, type);
+        res.json(visualizationReport);
+    } catch (error) {
+        console.error('Visualization error:', error);
+        res.status(500).json({
+            error: 'Failed to generate visualization',
+            message: error.message
+        });
+    }
+});
+
 app.get('/api/health', (req, res) => {
     res.json({ 
         status: 'OK', 
@@ -94,10 +122,13 @@ app.use((req, res) => {
 });
 
 // Start server
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
     console.log(`🚀 Email Leak Checker server running on port ${PORT}`);
     console.log(`📍 Environment: ${process.env.NODE_ENV || 'development'}`);
     console.log(`🌐 Access your application at: http://localhost:${PORT}`);
+    
+    // Initialize and test services
+    await breachService.initializeServices();
 });
 
 // Graceful shutdown

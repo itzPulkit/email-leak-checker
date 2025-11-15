@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualization Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; }
+        .viz-content { display: block; }
+        .viz-error { color: red; padding: 10px; background: #ffebee; }
+        .viz-loading { color: blue; padding: 10px; background: #e3f2fd; }
+        #risk-chart { width: 400px; height: 200px; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Visualization Test Page</h1>
+    
+    <div class="test-section">
+        <h2>1. Library Loading Test</h2>
+        <p>Mermaid loaded: <span id="mermaid-status">Checking...</span></p>
+        <p>Chart.js loaded: <span id="chart-status">Checking...</span></p>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. Mermaid Diagram Test</h2>
+        <div id="mermaid-diagram" style="border: 1px solid #eee; padding: 20px; min-height: 200px;">
+            Loading mermaid test...
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. Chart.js Test</h2>
+        <canvas id="risk-chart" width="400" height="200" style="border: 1px solid #eee;"></canvas>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. API Test</h2>
+        <button onclick="testVisualizationAPI()">Test Visualization API</button>
+        <div id="api-result" style="margin-top: 10px; padding: 10px; background: #f5f5f5;"></div>
+    </div>
+
+    <script src="https://unpkg.com/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        // Test 1: Check if libraries are loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('mermaid-status').textContent = typeof mermaid !== 'undefined' ? '✅ Loaded' : '❌ Failed';
+            document.getElementById('chart-status').textContent = typeof Chart !== 'undefined' ? '✅ Loaded' : '❌ Failed';
+            
+            // Test mermaid
+            testMermaid();
+            
+            // Test chart
+            testChart();
+        });
+        
+        // Test 2: Mermaid diagram
+        async function testMermaid() {
+            const mermaidDiv = document.getElementById('mermaid-diagram');
+            
+            if (typeof mermaid === 'undefined') {
+                mermaidDiv.innerHTML = '<div class="viz-error">❌ Mermaid library not loaded</div>';
+                return;
+            }
+            
+            try {
+                mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose' });
+                
+                const testDiagram = `
+                    flowchart TD
+                        A[📱 test@example.com<br>EMAIL] 
+                        B[🚨 CRITICAL<br>2 breaches]
+                        C[⚠️ HIGH<br>1 breach]
+                        A --> B
+                        A --> C
+                        B --> D[Adobe<br>2013 - 153M]
+                        C --> E[LinkedIn<br>2012 - 117M]
+                `;
+                
+                const diagramId = 'mermaid-test';
+                const { svg } = await mermaid.render(diagramId, testDiagram);
+                
+                mermaidDiv.innerHTML = svg;
+                console.log('✅ Mermaid test successful');
+            } catch (error) {
+                console.error('❌ Mermaid test failed:', error);
+                mermaidDiv.innerHTML = `<div class="viz-error">❌ Mermaid error: ${error.message}</div>`;
+            }
+        }
+        
+        // Test 3: Chart.js
+        function testChart() {
+            if (typeof Chart === 'undefined') {
+                console.error('❌ Chart.js not loaded');
+                return;
+            }
+            
+            try {
+                const ctx = document.getElementById('risk-chart').getContext('2d');
+                const chart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Critical', 'High', 'Info'],
+                        datasets: [{
+                            data: [2, 1, 3],
+                            backgroundColor: ['#dc3545', '#fd7e14', '#17a2b8'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            title: { display: true, text: 'Test Risk Distribution' }
+                        }
+                    }
+                });
+                console.log('✅ Chart.js test successful');
+            } catch (error) {
+                console.error('❌ Chart.js test failed:', error);
+            }
+        }
+        
+        // Test 4: API
+        async function testVisualizationAPI() {
+            const resultDiv = document.getElementById('api-result');
+            resultDiv.innerHTML = '🔄 Testing visualization API...';
+            
+            try {
+                const response = await fetch('/api/visualize', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        breachData: {
+                            breaches: [
+                                { Name: 'Adobe', BreachDate: '2013-10-03', PwnCount: 153000000, DataClasses: ['Email addresses', 'Passwords'] },
+                                { Name: 'LinkedIn', BreachDate: '2012-05-05', PwnCount: 117000000, DataClasses: ['Email addresses', 'Passwords'] }
+                            ],
+                            categorized: { critical: [], high: [], info: [] },
+                            totalBreaches: 2
+                        },
+                        identifier: 'test@example.com',
+                        type: 'email'
+                    })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `<strong>✅ API Response:</strong><br><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                } else {
+                    resultDiv.innerHTML = `<strong>❌ API Error:</strong> ${response.status} - ${response.statusText}`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<strong>❌ API Error:</strong> ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
